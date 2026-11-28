@@ -1,0 +1,17 @@
+Scenario,Method,Steps,Max_|x|_m,RMSE_Angle_rad,Mean_Energy
+normal,DLQR,300,0.093,0.0076,0.0001
+normal,MPC (OSQP),300,0.093,0.0076,0.0001
+normal,PPO,300,0.385,0.0153,0.9258
+normal,SAC,300,0.112,0.0267,0.0266
+disturbance,DLQR,300,0.719,0.0482,0.0029
+disturbance,MPC (OSQP),300,0.719,0.0484,0.0029
+disturbance,PPO,286,0.996,0.1911,0.3397
+disturbance,SAC,300,0.583,0.0616,0.034
+gravity_shift,DLQR,300,0.104,0.0096,0.0002
+gravity_shift,MPC (OSQP),300,0.104,0.0097,0.0002
+gravity_shift,PPO,300,0.379,0.0141,0.9231
+gravity_shift,SAC,300,0.103,0.0245,0.0291
+edge_constraint,DLQR,300,0.808,0.0158,0.0001
+edge_constraint,MPC (OSQP),300,0.808,0.0162,0.0001
+edge_constraint,PPO,300,0.802,0.024,0.853
+edge_constraint,SAC,300,0.818,0.0331,0.0227
