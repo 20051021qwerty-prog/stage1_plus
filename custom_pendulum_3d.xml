@@ -1,53 +1,67 @@
 <mujoco model="custom_pendulum_3d">
   <compiler angle="radian" inertiafromgeom="true"/>
   <option timestep="0.01" gravity="0 0 -9.81" integrator="RK4"/>
+
+  <!-- 关键修复：关闭装饰导轨与小车/摆杆之间的默认刚体穿透碰撞，由 slider 关节限位精确约束行程 -->
+  <default>
+    <geom contype="0" conaffinity="0"/>
+  </default>
+
   <visual>
     <global offwidth="1280" offheight="720"/>
-    <headlight ambient="0.35 0.35 0.38" diffuse="0.6 0.6 0.6" specular="0.3 0.3 0.3"/>
+    <headlight ambient="0.38 0.38 0.42" diffuse="0.65 0.65 0.65" specular="0.35 0.35 0.35"/>
     <quality shadowsize="2048"/>
   </visual>
+
   <asset>
-    <!-- 蓝白渐变科研天空盒 -->
-    <texture type="skybox" builtin="gradient" rgb1="0.86 0.92 0.98" rgb2="0.18 0.24 0.34" width="512" height="512"/>
-    <!-- 棋盘格高精度实验台地板 -->
-    <texture name="grid_tex" type="2d" builtin="checker" rgb1="0.22 0.26 0.32" rgb2="0.30 0.35 0.42"
+    <texture type="skybox" builtin="gradient" rgb1="0.88 0.94 0.99" rgb2="0.16 0.22 0.33" width="512" height="512"/>
+    <texture name="grid_tex" type="2d" builtin="checker" rgb1="0.20 0.24 0.30" rgb2="0.29 0.34 0.42"
              width="512" height="512" mark="edge" markrgb="0.55 0.62 0.72"/>
-    <material name="floor_mat" texture="grid_tex" texrepeat="12 12" reflectance="0.22" shininess="0.3"/>
-    <material name="rail_mat" rgba="0.72 0.75 0.80 1" metallic="0.8" roughness="0.25"/>
-    <material name="cart_mat" rgba="0.16 0.46 0.82 1" metallic="0.5" roughness="0.3"/>
-    <material name="pole_mat" rgba="0.90 0.28 0.22 1" metallic="0.35" roughness="0.3"/>
-    <material name="tip_mat" rgba="0.96 0.76 0.18 1" metallic="0.85" roughness="0.2"/>
-    <material name="pillar_mat" rgba="0.35 0.38 0.44 1" metallic="0.6" roughness="0.4"/>
+    <material name="floor_mat" texture="grid_tex" texrepeat="12 12" reflectance="0.24" shininess="0.35"/>
+    <material name="rail_mat" rgba="0.76 0.79 0.84 1" metallic="0.82" roughness="0.22"/>
+    <material name="cart_mat" rgba="0.14 0.48 0.88 1" metallic="0.45" roughness="0.28"/>
+    <material name="pole_mat" rgba="0.92 0.25 0.20 1" metallic="0.35" roughness="0.28"/>
+    <material name="tip_mat" rgba="0.98 0.78 0.16 1" metallic="0.85" roughness="0.18"/>
+    <material name="pillar_mat" rgba="0.34 0.38 0.45 1" metallic="0.6" roughness="0.38"/>
+    <material name="marker_mat" rgba="0.20 0.85 0.55 1" emission="0.15"/>
   </asset>
+
   <worldbody>
-    <!-- 双光源立体打光与阴影 -->
-    <light pos="0 -2.5 3.5" dir="0 0.5 -1" diffuse="0.9 0.9 0.9" specular="0.4 0.4 0.4" castshadow="true"/>
-    <light pos="2.0 2.0 2.8" dir="-0.5 -0.5 -1" diffuse="0.45 0.48 0.52" castshadow="false"/>
-    <!-- 3D 斜视角高清相机 -->
-    <camera name="studio_cam" pos="0.0 -3.2 1.15" xyaxes="1 0 0 0 0.22 0.975" fovy="42"/>
-    <!-- 反光棋盘格地面 -->
-    <geom name="floor" type="plane" size="8 8 0.1" pos="0 0 -0.85" material="floor_mat"/>
-    <!-- 金属双导轨与两端支架 -->
-    <geom name="rail_bar" type="capsule" fromto="-1.85 0 0 1.85 0 0" size="0.025" material="rail_mat"/>
-    <geom name="left_post" type="box" pos="-1.88 0 -0.425" size="0.04 0.08 0.425" material="pillar_mat"/>
-    <geom name="right_post" type="box" pos="1.88 0 -0.425" size="0.04 0.08 0.425" material="pillar_mat"/>
-    <geom name="left_stop" type="cylinder" pos="-1.82 0 0" zaxis="1 0 0" size="0.055 0.02" material="tip_mat"/>
-    <geom name="right_stop" type="cylinder" pos="1.82 0 0" zaxis="1 0 0" size="0.055 0.02" material="tip_mat"/>
-    <!-- 工业滑块小车 -->
+    <light pos="0 -2.4 3.4" dir="0 0.52 -1" diffuse="0.95 0.95 0.95" specular="0.45 0.45 0.45" castshadow="true"/>
+    <light pos="2.2 2.0 2.6" dir="-0.5 -0.5 -1" diffuse="0.48 0.50 0.56" castshadow="false"/>
+
+    <!-- 更佳构图的 3D 斜视角高清相机（完整覆盖 ±1.8m 导轨与上下摆动全空间） -->
+    <camera name="studio_cam" pos="0.0 -2.95 0.78" xyaxes="1 0 0 0 0.20 0.98" fovy="44"/>
+
+    <!-- 反光棋盘格实验台 -->
+    <geom name="floor" type="plane" size="8 8 0.1" pos="0 0 -0.82" material="floor_mat"/>
+    <!-- 中心零点绿色标线 -->
+    <geom name="center_tick" type="box" pos="0 0 -0.815" size="0.015 0.35 0.005" material="marker_mat"/>
+
+    <!-- 金属双导轨与支架 -->
+    <geom name="rail_bar" type="capsule" fromto="-1.85 0 0 1.85 0 0" size="0.022" material="rail_mat"/>
+    <geom name="left_post" type="box" pos="-1.88 0 -0.41" size="0.04 0.08 0.41" material="pillar_mat"/>
+    <geom name="right_post" type="box" pos="1.88 0 -0.41" size="0.04 0.08 0.41" material="pillar_mat"/>
+    <geom name="left_stop" type="cylinder" pos="-1.80 0 0" zaxis="1 0 0" size="0.058 0.022" material="tip_mat"/>
+    <geom name="right_stop" type="cylinder" pos="1.80 0 0" zaxis="1 0 0" size="0.058 0.022" material="tip_mat"/>
+
+    <!-- 滑块小车 -->
     <body name="cart" pos="0 0 0">
-      <joint name="slider" type="slide" axis="1 0 0" limited="true" range="-1.75 1.75" damping="0.15"/>
-      <geom name="cart_body" type="box" size="0.16 0.11 0.075" mass="1.2" material="cart_mat"/>
-      <geom name="cart_axle" type="cylinder" pos="0 -0.09 0" zaxis="0 1 0" size="0.038 0.04" mass="0.05" material="rail_mat"/>
-      <!-- 360度自由旋转摆杆（无角度限位，支持从自然下垂 theta=pi 全范围甩起！） -->
+      <joint name="slider" type="slide" axis="1 0 0" limited="true" range="-1.75 1.75" damping="0.12"/>
+      <geom name="cart_body" type="box" size="0.16 0.11 0.075" mass="1.0" material="cart_mat"/>
+      <geom name="cart_axle" type="cylinder" pos="0 -0.10 0" zaxis="0 1 0" size="0.042 0.035" mass="0.05" material="rail_mat"/>
+
+      <!-- 360度自由旋转摆杆（无角度限位） -->
       <body name="pole" pos="0 0 0">
-        <joint name="hinge" type="hinge" axis="0 1 0" limited="false" damping="0.02"/>
-        <geom name="pole_rod" type="capsule" fromto="0 0 0 0 0 0.60" size="0.024" mass="0.35" material="pole_mat"/>
-        <geom name="pole_tip" type="sphere" pos="0 0 0.60" size="0.052" mass="0.25" material="tip_mat"/>
+        <joint name="hinge" type="hinge" axis="0 1 0" limited="false" damping="0.015"/>
+        <geom name="pole_rod" type="capsule" fromto="0 0 0 0 0 0.62" size="0.025" mass="0.25" material="pole_mat"/>
+        <geom name="pole_tip" type="sphere" pos="0 0 0.62" size="0.056" mass="0.20" material="tip_mat"/>
       </body>
     </body>
   </worldbody>
+
   <actuator>
-    <!-- gear=18，动作 u ∈ [-1, 1] 对应水平推力 [-18N, +18N] -->
-    <motor name="slide_motor" joint="slider" gear="18" ctrllimited="true" ctrlrange="-1 1"/>
+    <!-- gear=22，动作 u ∈ [-1, 1] 对应水平推力 [-22N, +22N]，动力充沛利于利落甩起 -->
+    <motor name="slide_motor" joint="slider" gear="22" ctrllimited="true" ctrlrange="-1 1"/>
   </actuator>
 </mujoco>
